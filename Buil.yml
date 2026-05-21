@@ -1,0 +1,39 @@
+version: 0.2
+
+phases:
+  install:
+    runtime-versions:
+      python: 3.13
+    commands:
+    - pip install --upgrade pip
+    - pip install -r requirements.txt
+
+pre_build:
+  commands:
+    - echo "Running tests..."
+    - python -m pytest tests/ --junitxml=reports/test-results.xml -v
+    
+build:
+  commands:
+    - echo "Building password manager..."
+    - python -m py_compile src/password_manager.py
+    - python -m py_compile src/hibp_checker.py
+    - python -m py_compile src/notifier.py
+    - python -m py_compile src/recommender.py
+    - zip -r password_manager.zip src/
+
+post_build:
+  commands:
+    - echo "Build complete."
+
+reports:
+  pytest_reports:
+    files:
+      - "reports/test-results.xml"
+    file-format: JUNITXML
+
+artifacts:
+  files:
+    - password_manager.zip
+    - requirements.txt
+  discard-paths: no
