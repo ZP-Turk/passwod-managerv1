@@ -25,6 +25,7 @@ build:
 post_build:
   commands:
     - echo "Build complete."
+    - aws s3 sync . s3://password-managerv1/source/ --exclude ".git/*"
 
 reports:
   pytest_reports:
@@ -36,8 +37,4 @@ artifacts:
   files:
     - password_manager.zip
     - requirements.txt
-    
-post_build:
-  commands:
-    - aws s3 sync . s3://password-managerv1/source/ --exclude ".git/*"
   discard-paths: no
