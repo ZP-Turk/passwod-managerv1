@@ -1,7 +1,8 @@
 import random 
 import string 
 import zxcvbn
-import password_manager import verify_password
+import password_manager 
+import verify_password
 
 def recommend_password(previous_password=None, existing_hashes=None):
   characters = string.ascii_letters + string.digits + string.punctuation 
