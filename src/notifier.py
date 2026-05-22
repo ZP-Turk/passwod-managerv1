@@ -31,5 +31,5 @@ def check_reminders():
   con.close()
   
   for account, next_reminder in rows:reminder_date = datetime.datetime.fromisoformat(next_reminder)
-    if datetime.datetime.now() >= reminder_date: send_notification(account) 
+  if datetime.datetime.now() >= reminder_date: send_notification(account) 
   
