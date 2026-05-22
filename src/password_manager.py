@@ -89,7 +89,7 @@ def sign_in(account, password):
   if datetime.datetime.now() >= next_reminder:
     days = "90" if is_sensitive else "180" 
     print(f"REMINDER: It has been {days} days. Please consider changing this password.")
-    print("Recommended new password:", recommend_password(password, recently_hashes:)) 
+    print("Recommended new password:", recommend_password(password, recent_hashes)) 
 
 if __name__ == "__main__":
   init_db()
