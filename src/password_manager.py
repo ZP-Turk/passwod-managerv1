@@ -2,9 +2,9 @@ import bcrypt
 import datetime
 import os
 from pysqlcipher3 import dbapi2 as sqlite
-from hibp_checker import check_pwned
-from recommender import recommend_password
-from notifier import schedule_notification
+from src.hibp_checker import check_pwned
+from src.recommender import recommend_password
+from src.notifier import schedule_notification
 
 DB = "passwords.db"
 
