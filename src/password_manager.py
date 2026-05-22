@@ -5,7 +5,13 @@ import hibp_checker
 import check_pwned
 from recommender import recommend_password
 from notifier import schedule_notification
+from pysqlcipher3 import dbapi2 as sqlite
 
+def get_connection():
+    conn = sqlite.connect(DB)
+    conn.execute(f"PRAGMA key='{os.environ.get('DB_ENCRYPTION_KEY')}'")
+    return conn
+  
 DB = "passwords.db" 
 
 def init_db():
