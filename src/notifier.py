@@ -5,7 +5,8 @@ DB = "passwords.db"
 SNS_TOPIC_ARN = "arn:aws:sns:us-east-2:945488516369:password-reminders" 
 
 def schedule_notification(account, is_sensitive):
-  days = 90 if is_sensitive else 180 reminder_data = datetime.datetime.now() + datetime.timedelta(days=days)
+  days = 90 if is_sensitive else 180 
+  reminder_data = datetime.datetime.now() + datetime.timedelta(days=days)
   print(f"Notification scheduled for {account} on {reminder_date.date()}") 
   return reminder_date 
 
