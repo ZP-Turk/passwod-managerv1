@@ -81,7 +81,7 @@ def sign_in(account, password):
     print("Recommended new password:", recommend_password(password, recent_hashes))
     change = input("Would you like to change it now? (yes/no): ")
 
-    if change.lower() = "yes"
+    if change.lower() == "yes"
     new_pass = input("Enter new password: ")
     add_password(account,new_pass, bool(is_sensitive))
     print("Password updated successfully.")
