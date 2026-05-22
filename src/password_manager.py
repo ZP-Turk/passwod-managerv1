@@ -80,5 +80,25 @@ def sign_in(account, password):
     add_password(account,new_pass, bool(is_sensitive))
     print("Password updated successfully.")
 
-if datetime.datetime.now()
+  if datetime.datetime.now() >= next reminder:
+    days = '90" if is_sensitive else "180" 
+    print(f"REMINDER: It has been {days} days. Please consider changing this password.")
+    print("Recommended new password:", recommend_password(password, recently_hashes)) 
+
+if _name_ = "_main_":
+  init_db()
+  print("1. Add password")
+  print("2. Sign in")
+  choice = input("Chose: ")
+
+  if choice == "1":
+        account = input("Account name: ")
+        password = input("Password: ")
+        sensitive = input("Is this a sensitive account (bank/work)? (yes/no): ")
+        add_password(account, password, sensitive.lower() == "yes")
+ 
+  elif choice == "2":
+        account = input("Account name: ")
+        password = input("Password: ")
+        sign_in(account, password)
     
