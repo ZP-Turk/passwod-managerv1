@@ -1,7 +1,7 @@
 import random 
 import string 
 import zxcvbn
-import password_manager 
+import src.password_manager 
 import verify_password
 
 def recommend_password(previous_password=None, existing_hashes=None):
