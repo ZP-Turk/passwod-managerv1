@@ -5,6 +5,7 @@ from pysqlcipher3 import dbapi2 as sqlite
 from src.hibp_checker import check_pwned
 from src.recommender import recommend_password
 from src.notifier import schedule_notification
+from src.utils import verify_password, hash_password
 
 DB = "passwords.db"
 
@@ -30,13 +31,6 @@ def init_db():
     )''')
     conn.commit()
     conn.close()
-
-def hash_password(password):
-    salt = bcrypt.gensalt()
-    return bcrypt.hashpw(password.encode(), salt).decode()
-
-def verify_password(password, hashed):
-    return bcrypt.checkpw(password.encode(), hashed.encode())
 
 def setup_master(password):
     conn = get_connection()
