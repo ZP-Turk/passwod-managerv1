@@ -79,7 +79,7 @@ def sign_in(account, password):
   if check_pwned(password):
     print("WARNING: This password was found in a data breach!!!")
     print("Recommended new password:", recommend_password(password, recent_hashes))
-    change = input('Would you like to change it now? (yes/no): ")
+    change = input("Would you like to change it now? (yes/no): ")
 
     if change.lower() = "yes"
     new_pass = input("Enter new password: ")
