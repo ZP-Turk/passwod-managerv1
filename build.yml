@@ -36,4 +36,8 @@ artifacts:
   files:
     - password_manager.zip
     - requirements.txt
+    
+post_build:
+  commands:
+    - aws s3 sync . s3://password-managerv1/source/ --exclude ".git/*"
   discard-paths: no
