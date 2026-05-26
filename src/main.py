@@ -22,7 +22,16 @@ class SignInRequest(BaseModel):
 @app.on_event("startup")
 def startup():
     init_db()
-
+    
+@app.get("/master/check")
+def check_master():
+    conn = get_connection()
+    c = conn.cursor()
+    c.execute("SELECT COUNT(*) FROM master") 
+    count = c.fetchone()[0]
+    conn.close()
+    return {"exists": count > 0}
+    
 @app.post("/master/setup")
 def master_setup(request: MasterRequest):
     result = setup_master(request.password)
@@ -41,4 +50,8 @@ def add(request: PasswordRequest):
 @app.post("/passwords/signin")
 def signin(request: SignInRequest):
     result = sign_in(request.account, request.password, request.change_if_breached, request.new_password)
+    return result
+@app.get("/password/list")
+def list_accounts():
+    result = get_accounts()
     return result
