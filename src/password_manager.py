@@ -5,7 +5,6 @@ from pysqlcipher3 import dbapi2 as sqlite
 from src.hibp_checker import check_pwned
 from src.recommender import recommend_password
 from src.notifier import schedule_notification
-from src.utils import verify_password, hash_password
 
 DB = "passwords.db"
 
@@ -31,6 +30,13 @@ def init_db():
     )''')
     conn.commit()
     conn.close()
+
+def hash_password(password):
+    salt = bcrypt.gensalt()
+    return bcrypt.hashpw(password.encode(), salt).decode()
+
+def verify_password(password, hashed):
+    return bcrypt.checkpw(password.encode(), hashed.encode())
 
 def setup_master(password):
     conn = get_connection()
@@ -78,6 +84,14 @@ def add_password(account, password, is_sensitive=False):
     conn.commit()
     conn.close()
     return {"message": f"Password saved for {account}"}
+
+def get_accounts():
+    conn = get_connection()
+    c = conn.cursor()
+    c.execute("SELECT account FROM passwords")
+    rows = c.fetchall()
+    conn.close()
+    return {"accounts": [row[0] for row in rows]}
 
 def sign_in(account, password, change_if_breached=False, new_password=None):
     conn = get_connection()
