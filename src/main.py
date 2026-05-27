@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from pydantic import BaseModel
 from typing import Optional
-from src.password_manager import add_password, sign_in, init_db, setup_master, login_master
+from src.password_manager import add_password, sign_in, init_db, setup_master, login_master, get_accounts, get_connection
 
 app = FastAPI()
 
@@ -22,16 +22,16 @@ class SignInRequest(BaseModel):
 @app.on_event("startup")
 def startup():
     init_db()
-    
+
 @app.get("/master/check")
 def check_master():
     conn = get_connection()
     c = conn.cursor()
-    c.execute("SELECT COUNT(*) FROM master") 
+    c.execute("SELECT COUNT(*) FROM master")
     count = c.fetchone()[0]
     conn.close()
     return {"exists": count > 0}
-    
+
 @app.post("/master/setup")
 def master_setup(request: MasterRequest):
     result = setup_master(request.password)
@@ -51,7 +51,8 @@ def add(request: PasswordRequest):
 def signin(request: SignInRequest):
     result = sign_in(request.account, request.password, request.change_if_breached, request.new_password)
     return result
-@app.get("/password/list")
+
+@app.get("/passwords/list")
 def list_accounts():
     result = get_accounts()
     return result
