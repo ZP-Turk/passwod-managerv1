@@ -56,3 +56,8 @@ def signin(request: SignInRequest):
 def list_accounts():
     result = get_accounts()
     return result
+
+@app.get("/passwords/get/{account}")
+def get_password_for_account(account: str):
+    result = get_password(account)
+    return result
