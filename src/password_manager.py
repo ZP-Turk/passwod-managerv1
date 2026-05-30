@@ -1,12 +1,17 @@
 import bcrypt
 import datetime
 import os
+from cryptography.fernet import Fernet
 from pysqlcipher3 import dbapi2 as sqlite
 from src.hibp_checker import check_pwned
 from src.recommender import recommend_password
 from src.notifier import schedule_notification
 
 DB = "passwords.db"
+ENCRYPTION_KEY = os.environ.get('PASSWORD_ENCRYPTION_KEY')
+
+def get_fernet():
+    return Fernet(ENCRYPTION_KEY.encode())
 
 def get_connection():
     conn = sqlite.connect(DB)
@@ -24,6 +29,7 @@ def init_db():
         id INTEGER PRIMARY KEY,
         account TEXT NOT NULL,
         password_hash TEXT NOT NULL,
+        password_encrypted TEXT,
         is_sensitive INTEGER DEFAULT 0,
         last_changed TEXT,
         next_reminder TEXT
@@ -37,6 +43,14 @@ def hash_password(password):
 
 def verify_password(password, hashed):
     return bcrypt.checkpw(password.encode(), hashed.encode())
+
+def encrypt_password(password):
+    f = get_fernet()
+    return f.encrypt(password.encode()).decode()
+
+def decrypt_password(encrypted):
+    f = get_fernet()
+    return f.decrypt(encrypted.encode()).decode()
 
 def setup_master(password):
     conn = get_connection()
@@ -73,14 +87,15 @@ def login_master(password):
 
 def add_password(account, password, is_sensitive=False):
     hashed = hash_password(password)
+    encrypted = encrypt_password(password)
     now = datetime.datetime.now().isoformat()
     days = 90 if is_sensitive else 180
     reminder = (datetime.datetime.now() + datetime.timedelta(days=days)).isoformat()
     conn = get_connection()
     c = conn.cursor()
-    c.execute('''INSERT INTO passwords (account, password_hash, is_sensitive, last_changed, next_reminder)
-                VALUES (?, ?, ?, ?, ?)''',
-              (account, hashed, int(is_sensitive), now, reminder))
+    c.execute('''INSERT INTO passwords (account, password_hash, password_encrypted, is_sensitive, last_changed, next_reminder)
+                VALUES (?, ?, ?, ?, ?, ?)''',
+              (account, hashed, encrypted, int(is_sensitive), now, reminder))
     conn.commit()
     conn.close()
     return {"message": f"Password saved for {account}"}
@@ -93,43 +108,23 @@ def get_accounts():
     conn.close()
     return {"accounts": [row[0] for row in rows]}
 
-def sign_in(account, password, change_if_breached=False, new_password=None):
+def get_password(account):
     conn = get_connection()
     c = conn.cursor()
-    c.execute("SELECT * FROM passwords WHERE account=?", (account,))
+    c.execute("SELECT password_encrypted, password_hash FROM passwords WHERE account=?", (account,))
     row = c.fetchone()
     conn.close()
 
     if not row:
         return {"error": "Account not found"}
 
-    stored_hash = row[2]
-    is_sensitive = row[3]
-    next_reminder = datetime.datetime.fromisoformat(row[5])
+    encrypted = row[0]
+    password_hash = row[1]
+    decrypted = decrypt_password(encrypted)
+    pwned = check_pwned(decrypted)
 
-    if not verify_password(password, stored_hash):
-        return {"error": "Incorrect password"}
-
-    conn = get_connection()
-    c = conn.cursor()
-    c.execute("SELECT password_hash FROM passwords WHERE account=? ORDER BY id DESC LIMIT 10", (account,))
-    recent_hashes = [r[0] for r in c.fetchall()]
-    conn.close()
-
-    response = {"message": f"Welcome back! Signed into {account}"}
-
-    breached = check_pwned(password)
-    if breached:
-        response["breach_warning"] = "This password was found in a data breach!"
-        response["recommended_password"] = recommend_password(password, recent_hashes)
-        if change_if_breached and new_password:
-            add_password(account, new_password, bool(is_sensitive))
-            response["password_updated"] = True
-
-    if datetime.datetime.now() >= next_reminder:
-        days = "90" if is_sensitive else "180"
-        response["reminder"] = f"It has been {days} days. Please consider changing this password."
-        if "recommended_password" not in response:
-            response["recommended_password"] = recommend_password(password, recent_hashes)
-
-    return response
+    return {
+        "account": account,
+        "password": decrypted,
+        "pwned": pwned
+    }
