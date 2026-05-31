@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from pydantic import BaseModel
 from typing import Optional
-from src.password_manager import add_password, sign_in, init_db, setup_master, login_master, get_accounts, get_connection
+from src.password_manager import add_password, init_db, setup_master, login_master, get_accounts, get_connection, get_password
 
 app = FastAPI()
 
