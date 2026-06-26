@@ -12,6 +12,11 @@ pre_build:
   commands:
     - echo "Running tests..."
     - python -m pytest tests/ --junitxml=reports/test-results.xml -v
+    - echo "Running Bandit SAST scan..."
+    - pip install bandit saftey 
+    - bandit-r src/ -ll -f txt -0 reports/bandit-report.txt || true 
+    - echo "Running Saftey dependency check..."
+    - saftey check -r requirements.txt --output text > reports/saftey-report.txt ||true
     
 build:
   commands:
@@ -37,4 +42,6 @@ artifacts:
   files:
     - password_manager.zip
     - requirements.txt
+    - reports/bandit-report.txt 
+    - reports/saftey-report.txt
   discard-paths: no
