@@ -14,7 +14,7 @@ pre_build:
     - python -m pytest tests/ --junitxml=reports/test-results.xml -v
     - echo "Running Bandit SAST scan..."
     - pip install bandit safety 
-    - bandit -r src/ -ll -f txt -0 reports/bandit-report.txt || true 
+    - bandit -r src/ -ll -f txt -o reports/bandit-report.txt || true 
     - echo "Running Safety dependency check..."
     - safety check -r requirements.txt --output text > reports/safety-report.txt ||true
     
