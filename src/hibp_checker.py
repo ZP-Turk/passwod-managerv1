@@ -2,7 +2,7 @@ import hashlib
 import requests
 
 def check_pwned(password):
-    sha1 = hashlib.sha1(password.encode()).hexdigest().upper()
+    sha1 = hashlib.sha1(password.encode(), usedforsecurity=False).hexdigest().upper()
     prefix = sha1[:5]
     suffix = sha1[5:]
 
