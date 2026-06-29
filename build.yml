@@ -16,7 +16,7 @@ phases:
       - pip install bandit safety 
       - bandit -r src/ -ll -f txt -o reports/bandit-report.txt  
       - echo "Running Safety dependency check..."
-      - safety scan -r requirements.txt --output text > reports/safety-report.txt 
+      - safety scan -r requirements.txt --output json > reports/safety-report.txt 
       - echo "Logging into ECR..."
       - aws ecr get-login-password --region us-east-2 | docker login --username AWS --password-stdin 945488516369.dkr.ecr.us-east-2.amazonaws.com
       
@@ -51,5 +51,5 @@ artifacts:
     - password_manager.zip
     - requirements.txt
     - reports/bandit-report.txt 
-    - reports/safety-report.txt
+    - reports/safety-report.json
   discard-paths: no
