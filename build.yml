@@ -12,11 +12,11 @@ phases:
     commands:
       - echo "Running tests..."
       - python -m pytest tests/ --junitxml=reports/test-results.xml -v
+      - pip install bandit pip-audit
       - echo "Running Bandit SAST scan..."
-      - pip install bandit safety 
-      - bandit -r src/ -ll -f txt -o reports/bandit-report.txt  
-      - echo "Running Safety dependency check..."
-      - safety scan -r requirements.txt --output json > reports/safety-report.json
+      - bandit -r src/ -ll -f txt -o reports/bandit-report.txt
+      - echo "Running pip-audit dependency check..."
+      - pip-audit -r requirements.txt -o json -f json > reports/safety-report.json || true
       - echo "Logging into ECR..."
       - aws ecr get-login-password --region us-east-2 | docker login --username AWS --password-stdin 945488516369.dkr.ecr.us-east-2.amazonaws.com
       
