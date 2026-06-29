@@ -6,7 +6,7 @@ RUN apt-get update && apt-get install -y \
     gcc \
     libsqlcipher-dev \
     libssl-dev \
-    pkg-config
+    pkg-config \
     tclsh \
     make \
     && rm -rf /var/lib/apt/lists/*
