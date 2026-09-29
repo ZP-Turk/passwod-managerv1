@@ -2,7 +2,7 @@ import boto3
 import datetime 
 import sqlite3 
 DB = "passwords.db"
-SNS_TOPIC_ARN = "arn:aws:sns:us-east-2:945488516369:password-reminders" 
+SNS_TOPIC_ARN = "arn:aws:sns:us-east-2:000000000000:password-reminders" 
 
 def schedule_notification(account, is_sensitive):
   days = 90 if is_sensitive else 180 
