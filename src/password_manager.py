@@ -1,8 +1,8 @@
 import bcrypt
 import datetime
+import psycopg2
 import os
 from cryptography.fernet import Fernet
-from pysqlcipher3 import dbapi2 as sqlite
 from src.hibp_checker import check_pwned
 from src.recommender import recommend_password
 from src.notifier import schedule_notification
@@ -14,8 +14,12 @@ def get_fernet():
     return Fernet(ENCRYPTION_KEY.encode())
 
 def get_connection():
-    conn = sqlite.connect(DB)
-    conn.execute(f"PRAGMA key='{os.environ.get('DB_ENCRYPTION_KEY')}'")
+    conn = psycopg2.connect(
+        host=os.environ.get('DB_HOST'),
+        database=os.environ.get('DB_NAME'),
+        user=os.environ.get('DB_USER'),
+        password=os.environ.get('DB_PASSWORD')
+    )
     return conn
 
 def init_db():
@@ -111,7 +115,7 @@ def get_accounts():
 def get_password(account):
     conn = get_connection()
     c = conn.cursor()
-    c.execute("SELECT password_encrypted, password_hash FROM passwords WHERE account=?", (account,))
+    c.execute("SELECT password_encrypted, password_hash FROM passwords WHERE account=%s", (account,))
     row = c.fetchone()
     conn.close()
 

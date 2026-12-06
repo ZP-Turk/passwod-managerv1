@@ -1,14 +1,15 @@
 import boto3 
 import datetime 
-import sqlite3 
+import psycopg2
+import os
 DB = "passwords.db"
 SNS_TOPIC_ARN = "arn:aws:sns:us-east-2:945488516369:password-reminders" 
 
 def schedule_notification(account, is_sensitive):
   days = 90 if is_sensitive else 180 
   reminder_data = datetime.datetime.now() + datetime.timedelta(days=days)
-  print(f"Notification scheduled for {account} on {reminder_date.date()}") 
-  return reminder_date 
+  print(f"Notification scheduled for {account} on {reminder_data.date()}") 
+  return reminder_data.date().isoformat() 
 
 def send_notification(account):
   sns = boto3.client("sns", region_name = "us-east-2") 
@@ -24,11 +25,16 @@ def send_notification(account):
     print(f"Could not send notification: {e}")
 
 def check_reminders():
-  conn = sqlite3.connect(DB)
+  conn = psycopg2.connect(
+      host=os.environ.get('DB_HOST'),
+      database=os.environ.get('DB_NAME'),
+      user=os.environ.get('DB_USER'),
+      password=os.environ.get('DB_PASSWORD')
+  )
   c = conn.cursor()
   c.execute("SELECT account, next_reminder FROM passwords") 
-  rows = c.fecthall()
-  con.close()
+  rows = c.fetchall()
+  conn.close()
   
   for account, next_reminder in rows:reminder_date = datetime.datetime.fromisoformat(next_reminder)
   if datetime.datetime.now() >= reminder_date: send_notification(account) 
