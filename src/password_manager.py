@@ -7,7 +7,6 @@ from src.hibp_checker import check_pwned
 from src.recommender import recommend_password
 from src.notifier import schedule_notification
 
-DB = "passwords.db"
 ENCRYPTION_KEY = os.environ.get('PASSWORD_ENCRYPTION_KEY')
 
 def get_fernet():
@@ -26,11 +25,11 @@ def init_db():
     conn = get_connection()
     c = conn.cursor()
     c.execute('''CREATE TABLE IF NOT EXISTS master (
-        id INTEGER PRIMARY KEY,
+        id SERIAL PRIMARY KEY,
         password_hash TEXT NOT NULL
     )''')
     c.execute('''CREATE TABLE IF NOT EXISTS passwords (
-        id INTEGER PRIMARY KEY,
+        id SERIAL PRIMARY KEY,
         account TEXT NOT NULL,
         password_hash TEXT NOT NULL,
         password_encrypted TEXT,
@@ -69,7 +68,7 @@ def setup_master(password):
     hashed = hash_password(password)
     conn = get_connection()
     c = conn.cursor()
-    c.execute("INSERT INTO master (password_hash) VALUES (?)", (hashed,))
+    c.execute("INSERT INTO master (password_hash) VALUES (%s)", (hashed,))
     conn.commit()
     conn.close()
     return {"message": "Master password set up successfully"}
@@ -95,10 +94,11 @@ def add_password(account, password, is_sensitive=False):
     now = datetime.datetime.now().isoformat()
     days = 90 if is_sensitive else 180
     reminder = (datetime.datetime.now() + datetime.timedelta(days=days)).isoformat()
+
     conn = get_connection()
     c = conn.cursor()
     c.execute('''INSERT INTO passwords (account, password_hash, password_encrypted, is_sensitive, last_changed, next_reminder)
-                VALUES (?, ?, ?, ?, ?, ?)''',
+                VALUES (%s, %s, %s, %s, %s, %s)''',
               (account, hashed, encrypted, int(is_sensitive), now, reminder))
     conn.commit()
     conn.close()
@@ -123,7 +123,6 @@ def get_password(account):
         return {"error": "Account not found"}
 
     encrypted = row[0]
-    password_hash = row[1]
     decrypted = decrypt_password(encrypted)
     pwned = check_pwned(decrypted)
 
