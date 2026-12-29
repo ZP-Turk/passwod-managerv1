@@ -18,7 +18,7 @@ phases:
       - echo "Running pip-audit dependency check..."
       - pip-audit -r requirements.txt -o json -f json > reports/safety-report.json || true
       - echo "Logging into ECR..."
-      - aws ecr get-login-password --region us-east-2 | docker login --username AWS --password-stdin 945488516369.dkr.ecr.us-east-2.amazonaws.com
+      - aws ecr get-login-password --region us-east-2 | docker login --username AWS --password-stdin 000000000000.dkr.ecr.us-east-2.amazonaws.com
       
   build:
     commands:
@@ -37,7 +37,7 @@ phases:
       - echo "Build complete."
       - aws s3 sync . s3://password-managerv1/source/ --exclude ".git/*" --exclude "*.pyc" --exclude "__pycache__/*" --exclude "node_modules/*"
       - echo "Pushing to ECR..."
-      - docker push 945488516369.dkr.ecr.us-east-2.amazonaws.com/password-manager-backend:latest
+      - docker push 000000000000.dkr.ecr.us-east-2.amazonaws.com/password-manager-backend:latest
       - echo "Done."
 
 reports:
